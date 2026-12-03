@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de presupuesto de coche</title>
+<style>
+:root{--ink:#17243a;--muted:#66758b;--line:#e4eaf2;--blue:#1769e0;--blue2:#0e4fb2;--bg:#f4f7fb;--white:#fff;--green:#13845b}
+*{box-sizing:border-box} body{margin:0;padding:24px;background:var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink)}
+.wrap{max-width:900px;margin:0 auto}.hero{background:linear-gradient(120deg,#102b52,#1769e0);color:#fff;padding:30px;border-radius:22px;margin-bottom:20px;box-shadow:0 12px 30px #17365b20}
+.kicker{text-transform:uppercase;letter-spacing:.13em;font-size:11px;font-weight:800;opacity:.8}.hero h1{font-size:clamp(25px,4vw,36px);margin:8px 0}.hero p{margin:0;opacity:.86;line-height:1.5}
+.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}.panel{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 5px 18px #17243a08}
+h2{font-size:17px;margin:0 0 17px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}label{font-size:12px;font-weight:700;color:#45546a}
+input,select{width:100%;border:1px solid #d8e1ed;border-radius:10px;padding:12px 13px;font:inherit;color:var(--ink);background:#fff;outline:none}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1769e01a}.hint{font-size:11px;color:var(--muted)}
+.result{background:#f0f6ff;border:1px solid #d9e8ff;border-radius:15px;padding:18px;margin-bottom:14px}.result .caption{font-size:12px;color:#526984;font-weight:700}.total{font-size:34px;font-weight:850;letter-spacing:-.04em;color:var(--blue);margin:5px 0 2px}.sub{font-size:12px;color:var(--muted)}
+.line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.line:last-child{border:0}.line strong{font-variant-numeric:tabular-nums}
+.monthly{margin-top:16px;padding:15px;border-radius:13px;background:#effaf5;border:1px solid #d4f0e2}.monthly .amount{font-size:23px;font-weight:800;color:var(--green)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}button{border:0;border-radius:11px;padding:12px 16px;font-weight:750;cursor:pointer;font-size:13px}.primary{background:var(--blue);color:#fff}.primary:hover{background:var(--blue2)}.secondary{background:#edf2f8;color:#304158}
+.note{font-size:11px;line-height:1.5;color:var(--muted);margin:15px 2px 0}
+@media(max-width:700px){body{padding:13px}.layout{grid-template-columns:1fr}.hero{padding:23px}.panel{padding:17px}}
+@media(max-width:420px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="kicker">Herramienta de presupuesto</div>
+    <h1>Calcula el presupuesto de tu coche</h1>
+    <p>Introduce el precio del vehículo y los gastos adicionales para conocer el coste estimado de compra.</p>
+  </header>
+  <main class="layout">
+    <section class="panel">
+      <h2>Datos del vehículo y gastos</h2>
+      <div class="grid">
+        <div class="field full"><label for="car">Nombre o modelo del coche</label><input id="car" type="text" placeholder="Ej. Seat León 1.5 TSI"></div>
+        <div class="field"><label for="price">Precio del coche (€)</label><input id="price" type="number" min="0" step="0.01" value="18000"></div>
+        <div class="field"><label for="tax">Impuestos / matriculación (€)</label><input id="tax" type="number" min="0" step="0.01" value="900"></div>
+        <div class="field"><label for="transfer">Transferencia / gestoría (€)</label><input id="transfer" type="number" min="0" step="0.01" value="250"></div>
+        <div class="field"><label for="insurance">Seguro (€)</label><input id="insurance" type="number" min="0" step="0.01" value="600"></div>
+        <div class="field"><label for="extras">Extras y accesorios (€)</label><input id="extras" type="number" min="0" step="0.01" value="300"></div>
+        <div class="field"><label for="other">Otros gastos (€)</label><input id="other" type="number" min="0" step="0.01" value="0"></div>
+        <div class="field"><label for="discount">Descuento (€)</label><input id="discount" type="number" min="0" step="0.01" value="500"></div>
+        <div class="field"><label for="down">Entrada que pagarás (€)</label><input id="down" type="number" min="0" step="0.01" value="5000"></div>
+        <div class="field"><label for="months">Plazo de financiación</label><select id="months"><option value="12">12 meses</option><option value="24">24 meses</option><option value="36" selected>36 meses</option><option value="48">48 meses</option><option value="60">60 meses</option><option value="72">72 meses</option><option value="84">84 meses</option></select></div>
+        <div class="field"><label for="interest">Interés anual estimado (%)</label><input id="interest" type="number" min="0" step="0.01" value="6.5"></div>
+      </div>
+      <div class="actions">
+        <button class="primary" type="button" onclick="window.print()">Imprimir / Guardar PDF</button>
+        <button class="secondary" type="button" id="reset">Restablecer</button>
+      </div>
+    </section>
+    <aside class="panel">
+      <h2>Resumen del presupuesto</h2>
+      <div class="result">
+        <div class="caption">COSTE TOTAL ESTIMADO</div>
+        <div class="total" id="total">19.550,00 €</div>
+        <div class="sub" id="carName">Presupuesto de tu vehículo</div>
+      </div>
+      <div class="line"><span>Precio del coche</span><strong id="rPrice">—</strong></div>
+      <div class="line"><span>Impuestos / matriculación</span><strong id="rTax">—</strong></div>
+      <div class="line"><span>Transferencia / gestoría</span><strong id="rTransfer">—</strong></div>
+      <div class="line"><span>Seguro</span><strong id="rInsurance">—</strong></div>
+      <div class="line"><span>Extras y accesorios</span><strong id="rExtras">—</strong></div>
+      <div class="line"><span>Otros gastos</span><strong id="rOther">—</strong></div>
+      <div class="line"><span>Descuento</span><strong id="rDiscount">—</strong></div>
+      <div class="line"><span><b>Total</b></span><strong id="rTotal">—</strong></div>
+      <div class="monthly">
+        <div class="caption">FINANCIACIÓN ORIENTATIVA</div>
+        <div class="amount" id="monthly">—</div>
+        <div class="sub" id="financeText">Importe a financiar después de la entrada</div>
+      </div>
+      <p class="note">Cálculo orientativo. Los impuestos, tasas y gastos reales dependen del vehículo, la comunidad autónoma, la operación y la aseguradora. La cuota estimada usa un interés anual fijo y no incluye posibles comisiones ni productos vinculados.</p>
+    </aside>
+  </main>
+</div>
+<script>
+const ids=['price','tax','transfer','insurance','extras','other','discount','down','months','interest','car'];
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(Number.isFinite(n)?n:0);
+function val(id){return Math.max(0,Number($(id).value)||0)}
+function calculate(){
+ const price=val('price'),tax=val('tax'),transfer=val('transfer'),insurance=val('insurance'),extras=val('extras'),other=val('other'),discount=val('discount');
+ const total=Math.max(0,price+tax+transfer+insurance+extras+other-discount);
+ const down=Math.min(total,val('down')),principal=Math.max(0,total-down),months=Number($('months').value),annual=val('interest')/100,rate=annual/12;
+ const payment=principal===0?0:(rate===0?principal/months:principal*rate/(1-Math.pow(1+rate,-months)));
+ $('total').textContent=money(total);$('carName').textContent=$('car').value.trim()||'Presupuesto de tu vehículo';
+ [['rPrice',price],['rTax',tax],['rTransfer',transfer],['rInsurance',insurance],['rExtras',extras],['rOther',other],['rDiscount',-discount],['rTotal',total]].forEach(([id,n])=>$(id).textContent=money(n));
+ $('monthly').textContent=money(payment)+'/mes';
+ $('financeText').textContent=money(principal)+' financiados durante '+months+' meses · entrada: '+money(down);
+}
+ids.forEach(id=>$(id).addEventListener('input',calculate));
+$('reset').addEventListener('click',()=>{ $('car').value='';$('price').value=18000;$('tax').value=900;$('transfer').value=250;$('insurance').value=600;$('extras').value=300;$('other').value=0;$('discount').value=500;$('down').value=5000;$('months').value=36;$('interest').value=6.5;calculate();});
+calculate();
+</script>
+</body>
+</html>
